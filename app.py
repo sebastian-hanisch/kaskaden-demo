@@ -65,9 +65,9 @@ Zeit) verbreitet sich über die Kanten - skalenfreie Netze haben eine deutlich n
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Die Demo spielt zwei Arten von Folgeereignissen in einem Netz aus Orten und Verbindungen durch. Bei der ersten trägt jeder Ort eine gewohnte Last und hat darüber einen Puffer. Fällt ein Ort aus, suchen sich die Wege neue Routen. Andere Orte werden dann zu stark belastet und fallen ebenfalls aus. So kann aus einem einzigen Ausfall eine Kette werden.
+Die Demo spielt zwei Arten von Folgeereignissen in einem Netz aus Orten und Verbindungen durch. Bei der ersten trägt jeder Ort eine gewohnte Last (Betweenness) und hat darüber einen Puffer (Toleranz). Fällt ein Ort aus, suchen sich die Wege neue Routen. Andere Orte werden dann zu stark belastet und fallen ebenfalls aus. So kann aus einem einzigen Ausfall eine Kette (Kaskade) werden.
 
-Die zweite Art ist eine Ansteckung, die sich über Kontakte ausbreitet. Gemessen wird, wie viel Puffer nötig ist, damit eine Kette gar nicht erst entsteht, und ab welcher Ansteckungswahrscheinlichkeit sich eine Ansteckung ausbreiten kann. Verglichen werden drei erzeugte Netze, keine echten Daten.
+Die zweite Art ist eine Ansteckung, die sich über Kontakte ausbreitet. Gemessen wird, wie viel Puffer (kritische Toleranz) nötig ist, damit eine Kette gar nicht erst entsteht, und ab welcher Ansteckungswahrscheinlichkeit (Epidemieschwelle) sich eine Ansteckung ausbreiten kann. Verglichen werden drei erzeugte Netze, keine echten Daten.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/kaskaden-erklaert.html)
         """
@@ -306,7 +306,7 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/kaskaden-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben ist ein Netz mit $n$ Knoten. Entweder fällt ein Knoten aus und umgeleitete Last kann Folgeausfälle auslösen, oder eine Infektion läuft von einem Startknoten über die Kanten. Gesucht ist die kleinste Toleranz $\alpha^*$ ohne Folgeausfälle und die Ansteckungswahrscheinlichkeit $\beta_c$, ab der sich die Infektion ausbreiten kann.
+**Lesehilfe.** Gegeben ist ein Netz mit $n$ Knoten. Entweder fällt ein Knoten aus und umgeleitete Last kann Folgeausfälle auslösen, oder eine Infektion läuft von einem Startknoten (Patient Null) über die Kanten. Gesucht ist die kleinste Toleranz $\alpha^*$ ohne Folgeausfälle und die Ansteckungswahrscheinlichkeit $\beta_c$, ab der sich die Infektion ausbreiten kann.
 
 | Symbol | Bedeutung |
 |---|---|
