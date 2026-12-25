@@ -1,5 +1,5 @@
 """Plotly-Figuren: Karte für Kaskade/Ausbreitung "in Aktion" (ausgefallene bzw. infizierte/genesene Knoten farbig), G(α)-Kurve mit kritischer Toleranz und Vergleich gegen den einmaligen Ausfall,
-β-Endgrößen-Kurve mit Streuband und Pastor-Satorras-Schwelle, Drei-Netze-Vergleichsbalken je Dynamik. Alle Achsen fest (fixedrange), Karten nutzen `scaleanchor` mit autorange und zwei unsichtbaren
+β-Endgrößen-Kurve mit Streuband und Mean-Field-Schwelle, Drei-Netze-Vergleichsbalken je Dynamik. Alle Achsen fest (fixedrange), Karten nutzen `scaleanchor` mit autorange und zwei unsichtbaren
 Eckpunkten (Hauskonvention)."""
 
 import plotly.graph_objects as go
@@ -115,7 +115,7 @@ def build_multiplier_bars(rows):
 
 
 def build_sir_beta_curve(rows, n, beta_c, measured_threshold):
-    """Endgröße/n über β mit p10-p90-Streuband über viele Läufe, gemessene Schwelle und Pastor-Satorras-Vorhersage β_c gestrichelt."""
+    """Endgröße/n über β mit p10-p90-Streuband über viele Läufe, gemessene Schwelle und Mean-Field-Vorhersage β_c gestrichelt."""
     betas = [r["beta"] for r in rows]
     means = [r["mean"] / n if n else 0.0 for r in rows]
     p10 = [r["p10"] / n if n else 0.0 for r in rows]
@@ -125,7 +125,7 @@ def build_sir_beta_curve(rows, n, beta_c, measured_threshold):
                               hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=betas, y=means, mode="lines", line=dict(color=BLUE, width=2.6), name="mittlere Endgröße/n"))
     if beta_c is not None:
-        fig.add_vline(x=beta_c, line=dict(color=RED, width=1.8, dash="dot"), annotation_text=f"Pastor-Satorras β_c={beta_c:.3f}", annotation_position="top right", annotation=dict(bgcolor="white"))
+        fig.add_vline(x=beta_c, line=dict(color=RED, width=1.8, dash="dot"), annotation_text=f"Mean-Field β_c={beta_c:.3f}", annotation_position="top right", annotation=dict(bgcolor="white"))
     if measured_threshold is not None:
         fig.add_vline(x=measured_threshold, line=dict(color=TEAL, width=1.8, dash="dash"), annotation_text=f"gemessen β*={measured_threshold:.3f}", annotation_position="top left",
                       annotation=dict(bgcolor="white"))

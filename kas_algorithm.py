@@ -1,7 +1,7 @@
 """Bausteine (`adjacency`, `bfs_distances`, `degree_centrality`, `betweenness_brandes` + Hilfsfunktionen, `components`) sind wortgleiche Kopien aus `rob_algorithm.py` (dort schon aus
 `cen_algorithm.py` übernommen). Darauf zwei NEUE Dynamiken:
 
-**Lastbasierte Kaskade** (Motter & Lai 2002, Phys. Rev. E 66, 065102(R)): `motter_lai_cascade` - Anfangslast je Knoten ist seine Betweenness auf dem VOLLEN Graphen (einmal berechnet), Kapazität_i =
+**Lastbasierte Kaskade** (in Anlehnung an Motter & Lai 2002, Phys. Rev. E 66, 065102(R); Abweichungen s. README): `motter_lai_cascade` - Anfangslast je Knoten ist seine Betweenness auf dem VOLLEN Graphen (einmal berechnet), Kapazität_i =
 (1+α)·Last_i(0). Rundenweise: Betweenness auf dem Restgraphen (nur noch lebende Knoten) neu berechnen, jeder lebende Knoten mit aktueller Last > Kapazität fällt aus, bis keine neuen Ausfälle mehr
 auftreten (oder die Sicherheitsgrenze n Runden erreicht ist - die aber wegen der strengen Monotonie, s. Tests, nie tatsächlich gebraucht wird). `critical_tolerance` sucht im gegebenen α-Sweep den
 kleinsten Wert, ab dem die Kaskade schon nach der Anfangsrunde stoppt (keine Sekundärausfälle - Motter & Lais binäres "bricht die Lawine aus oder nicht").
@@ -326,7 +326,7 @@ def sir_many_runs(adj, beta, mu, n_runs, seed, patient_zero, max_steps=200):
 
 
 def epidemic_threshold_prediction(adj, mu):
-    """β_c = μ·⟨k⟩/⟨k²⟩ (heterogene Mean-Field-Näherung, Pastor-Satorras & Vespignani 2001) - aus den GEMESSENEN Gradmomenten ⟨k⟩, ⟨k²⟩ des konkreten Graphen (nie einer angenommenen Verteilung).
+    """β_c = μ·⟨k⟩/⟨k²⟩ (heterogene Mean-Field-Näherung, s. Pastor-Satorras u. a. 2015, Rev. Mod. Phys. 87, 925) - aus den GEMESSENEN Gradmomenten ⟨k⟩, ⟨k²⟩ des konkreten Graphen (nie einer angenommenen Verteilung).
     Gibt `None` zurück, wenn ⟨k²⟩=0 (kantenloser Graph, keine Ausbreitung möglich, die Formel hätte einen Nenner von 0)."""
     n = len(adj)
     if n == 0:

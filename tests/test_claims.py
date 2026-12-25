@@ -1,11 +1,15 @@
 """Jede Zahl aus README und kas_constants-Kommentar, nachgerechnet über die echten Auswertungsfunktionen (Hauskonvention: keine erfundenen Zahlen)."""
 
+from pathlib import Path
+
 import pytest
 
 import kas_algorithm as A
 import kas_constants as C
 import kas_evaluation as ev
 import kas_scenario as S
+
+README = (Path(__file__).resolve().parent.parent / "README.md").read_text(encoding="utf-8")
 
 
 def _hub(adj):
@@ -37,7 +41,7 @@ def test_readme_city_cascade_39_and_critical_tolerance_2_8_and_stops_at_alpha_3(
 
 def test_readme_cascade_damage_at_alpha_0_5_is_nearly_equal_for_city_and_ba_despite_very_different_critical_tolerance():
     """README-Befund NUR fuer das Instanzpaar Seed 35: bei einem FESTEN alpha=0.5 ist der Schaden auf Betriebsnetz (39%) und Skalenfrei (38%) fast identisch, obwohl sich die kritische Toleranz hier
-    deutlich unterscheidet (2.8 gegen 17.0). Kein allgemeiner Befund: ueber andere Seeds streut beides stark (Gesamtausfall bei alpha=0.5 im Mittel ueber neun Seeds 41.3% gegen 29.9%)."""
+    deutlich unterscheidet (2.8 gegen 17.0). Kein allgemeiner Befund: ueber andere Seeds streut beides stark (Gesamtausfall bei alpha=0.5 im Mittel ueber neun Seeds 41.0% gegen 29.9%)."""
     inst_city = S.generate(side=10, blocked=0.2, nettype="grid", seed=35)
     adj_city = A.adjacency(inst_city.n, inst_city.edges)
     _, G_city = A.motter_lai_cascade(adj_city, 0.5, [_hub(adj_city)])
@@ -45,6 +49,29 @@ def test_readme_cascade_damage_at_alpha_0_5_is_nearly_equal_for_city_and_ba_desp
     adj_ba = A.adjacency(inst_ba.n, inst_ba.edges)
     _, G_ba = A.motter_lai_cascade(adj_ba, 0.5, [_hub(adj_ba)])
     assert abs(G_city - G_ba) < 0.02                          # "praktisch derselbe Schaden" (0.39 gegen 0.38)
+
+
+def test_readme_mean_damage_over_nine_seeds():
+    """README H3 und Befundtabelle: mittlerer Gesamtausfall bei alpha=0.5 über die Zufalls-Seeds 35 und 1 bis 8."""
+    ba, city = [], []
+    for seed in (35, 1, 2, 3, 4, 5, 6, 7, 8):
+        for inst, out in ((S.barabasi_albert_instance(150, 2, 4, seed), ba), (S.generate(side=10, blocked=0.2, nettype="grid", seed=seed), city)):
+            adj = A.adjacency(inst.n, inst.edges)
+            out.append(A.motter_lai_cascade(adj, 0.5, [ev.initial_node(adj, "highest_load", seed)])[1])
+    text = f"{100 * sum(ba) / 9:.1f} % (skalenfrei) gegen {100 * sum(city) / 9:.1f} % (Betriebsnetz)"
+    assert text == "41.0 % (skalenfrei) gegen 29.9 % (Betriebsnetz)"
+    assert text in README
+
+
+def test_readme_grid_gap_does_not_shrink_with_size():
+    """README Design-Entscheidung: unversperrtes Raster, Abstand bei 289 Knoten größer als bei 144."""
+    betas = tuple(round(0.005 * i, 4) for i in range(1, 121))
+    gaps = []
+    for side in (12, 17):
+        s = ev.Settings(kind="city", side=side, blocked=0.0, nettype="grid", initial_strategy="highest_load", mu=0.3, n_runs=100, max_steps=200, seed=35)
+        gaps.append(ev.threshold_check(s, betas)["gap"])
+    assert gaps[0] == pytest.approx(0.040, abs=0.001) and gaps[1] == pytest.approx(0.068, abs=0.001) and gaps[1] > gaps[0]
+    assert "0.040 bei 144 Knoten, 0.068 bei 289" in README
 
 
 def test_readme_barbell_critical_tolerance_exactly_zero():

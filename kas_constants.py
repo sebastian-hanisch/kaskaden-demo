@@ -56,11 +56,11 @@ STEPS = {1: "1 · Kaskade/Ausbreitung in Aktion", 2: "2 · Kaskadengröße über
 # KASKADE, Barbell (n=16, k=8): kritische Toleranz alpha*=0.0 EXAKT (Satz, s. tests/test_cascade.py) - die Bruecke ist nach der ersten Entfernung schon getrennt, keinerlei Toleranz noetig.
 # AUSBREITUNG, Barbell (n=16, k=8, patient_zero=14, beta=0.2, mu=0.3, 100 Laeufe): mittlere Endgroesse 9.17, p10=1 (stirbt fast sofort aus), p50=8 (genau EINE Clique voll infiziert, Bruecke NICHT
 #   passiert), p90=16 (BEIDE Cliquen). Nur 30% der Laeufe ueberqueren die Bruecke ueberhaupt - ein sichtbarer Flaschenhals-Effekt.
-# EPIDEMIESCHWELLE, Betriebsnetz mit Zufallsgraph-Option (n=289, mu=0.3): beta_c=0.0636 (Pastor-Satorras-Formel) gegen gemessen 0.0907 (Abstand +0.0271, endliche Groesse). MIT der Raster-Variante
+# EPIDEMIESCHWELLE, Betriebsnetz mit Zufallsgraph-Option (n=289, mu=0.3): beta_c=0.0636 (Mean-Field-Formel) gegen gemessen 0.0907 (Abstand +0.0271, endliche Groesse). MIT der Raster-Variante
 #   (n=100, Standardeinstellung) ist der Abstand deutlich GROESSER (beta_c=0.0939 gegen gemessen 0.1423) - ein STRUKTURELLES Manko der Mean-Field-Naeherung auf raeumlich strukturierten Netzen, kein
 #   Rauschen (s. README "Design-Entscheidung", analog zur PERCOLATION_FRAC_VANISH-Erkenntnis der robustheit-demo).
 # EPIDEMIESCHWELLE, Skalenfrei (n=288, mu=0.3): beta_c=0.0330 gegen gemessen 0.0397 (Abstand nur +0.0067, deutlich enger als beim Betriebsnetz) - UND rund halb so gross wie beim Betriebsnetz
-#   (Verhaeltnis beta_c: 0.52, gemessen: 0.44) - die Pastor-Satorras-Kernaussage (2001) bestaetigt: MESSBAR niedriger, nicht literarisch "keine Schwelle" (die Formel bleibt bei endlichem n>0).
+#   (Verhaeltnis beta_c: 0.52, gemessen: 0.44) - Richtung wie bei Pastor-Satorras & Vespignani 2001 (dort SIS): MESSBAR niedriger, nicht literarisch "keine Schwelle" (die Formel bleibt bei endlichem n>0).
 PRESET_HELP_MEASURED_AT = "2026-09-27"
 
 PRESETS = {
@@ -69,7 +69,7 @@ PRESETS = {
     "Skalenfrei-Kaskade (ein Hub-Ausfall reißt ein Vielfaches mit)": {"kind": "ba", "mode": "kaskade", "nba": 150, "mba": 2, "m0ba": 4, "initial": "highest_load", "alpha": 0.5, "seed": 35, "step": 2},
     "Kritische Toleranz messen (Barbell: exakt 0)": {"kind": "barbell", "mode": "kaskade", "kbarbell": 8, "initial": "highest_load", "alpha": 0.5, "seed": 35, "step": 2},
     "Betriebsnetz robust gegen Kaskaden": {"kind": "city", "mode": "kaskade", "side": 10, "blocked": 0.2, "nettype": "grid", "initial": "highest_load", "alpha": 3.0, "seed": 35, "step": 2},
-    "Epidemieschwelle Betriebsnetz gegen Pastor-Satorras-Formel": {"kind": "city", "mode": "ausbreitung", "side": 17, "blocked": 0.0, "nettype": "random", "initial": "highest_load", "mu": 0.3,
+    "Epidemieschwelle Betriebsnetz gegen Mean-Field-Formel": {"kind": "city", "mode": "ausbreitung", "side": 17, "blocked": 0.0, "nettype": "random", "initial": "highest_load", "mu": 0.3,
                                                                     "nruns": 150, "seed": 35, "step": 3},
     "Skalenfrei hat eine deutlich niedrigere Schwelle": {"kind": "ba", "mode": "ausbreitung", "nba": 288, "mba": 2, "m0ba": 4, "initial": "highest_load", "mu": 0.3, "nruns": 150, "seed": 35,
                                                           "step": 3},
@@ -88,11 +88,11 @@ PRESET_HELP = {
                                                      "einem einzelnen festen α; über andere Seeds streut sie stark.",
     "Betriebsnetz robust gegen Kaskaden": "Kritische Toleranz α*=2.8 - rund sechsmal kleiner als beim skalenfreien Netz (17.0). Schon bei α=3.0 (leicht erreichbarer Sicherheitsspielraum) "
                                            "gibt es GAR KEINEN Sekundärausfall mehr (G=0.01, nur der Anfangsausfall) - während derselbe α=3.0 auf dem skalenfreien Netz immer noch kaskadiert.",
-    "Epidemieschwelle Betriebsnetz gegen Pastor-Satorras-Formel": "289 Knoten (Zufallsgraph-Option, näher an der Mean-Field-Annahme als das reine Raster): β_c=0.0636 (Formel) gegen gemessen "
+    "Epidemieschwelle Betriebsnetz gegen Mean-Field-Formel": "289 Knoten (Zufallsgraph-Option, näher an der Mean-Field-Annahme als das reine Raster): β_c=0.0636 (Formel) gegen gemessen "
                                                                    "0.0907 (Abstand 0.027, endliche Größe). Mit dem reinen Straßenraster ist der Abstand deutlich GRÖSSER (0.094 gegen 0.142) - "
                                                                    "ein strukturelles Manko der Näherung auf räumlichen Netzen, s. README.",
     "Skalenfrei hat eine deutlich niedrigere Schwelle": "288 Knoten: β_c=0.0330 gegen gemessen 0.0397 (Abstand nur 0.007, viel enger als beim Betriebsnetz) - und etwa HALB so groß wie beim "
-                                                         "Betriebsnetz (Verhältnis 0.52). Die Pastor-Satorras-Kernaussage (2001): messbar niedriger, nicht buchstäblich null.",
+                                                         "Betriebsnetz (Verhältnis 0.52). Richtung wie bei Pastor-Satorras & Vespignani 2001 (dort SIS): messbar niedriger, nicht null.",
     "Drei-Netze-Vergleich": "Beide Dynamiken nebeneinander: das skalenfreie Netz hat sowohl die GRÖSSTE kritische Toleranz (17.0 gegen 2.8 Betriebsnetz, 0.0 Barbell) als auch die NIEDRIGSTE "
                             "Epidemieschwelle (0.037 gegen 0.094 Betriebsnetz, 0.042 Barbell) - für beide Dynamiken das verwundbarste der drei Vehikel.",
 }

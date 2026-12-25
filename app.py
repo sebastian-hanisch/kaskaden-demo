@@ -2,7 +2,7 @@
 Sebastian Hanisch - Operations Research und Machine Learning
 
 Neuntes Stück der Graphen-und-Netzwerke-Reihe, Kind der Robustheit (Stück 8): dort war jeder Knotenausfall ein einmaliges, unabhängiges Ereignis - hier geht es um FOLGEEREIGNISSE, die aus einem
-einzigen Ausfall eine viel größere Katastrophe machen. Zwei Dynamiken: lastbasierte Kaskadenausfälle (Motter & Lai 2002) und SIR-Ausbreitung (Pastor-Satorras & Vespignani 2001).
+einzigen Ausfall eine viel größere Katastrophe machen. Zwei Dynamiken: lastbasierte Kaskadenausfälle (in Anlehnung an Motter & Lai 2002) und SIR-Ausbreitung.
 
 Lauffähig mit: streamlit run app.py
 """
@@ -54,9 +54,9 @@ st.title("🌊 Kaskaden und Ausbreitung")
 st.markdown(
     """
 **Neuntes Stück der Graphen-und-Netzwerke-Reihe**, Kind der Robustheit (Stück 8: dort war jeder Knotenausfall ein EINMALIGES, unabhängiges Ereignis - hier geht es um FOLGEEREIGNISSE). Zwei
-Dynamiken: **Lastbasierte Kaskadenausfälle** (Motter & Lai 2002, Phys. Rev. E 66, 065102(R)): jeder Knoten trägt eine Anfangslast (seine Betweenness) und eine Kapazität = (1+α)·Anfangslast
+Dynamiken: **Lastbasierte Kaskadenausfälle** (in Anlehnung an Motter & Lai 2002, Phys. Rev. E 66, 065102(R)): jeder Knoten trägt eine Anfangslast (seine Betweenness) und eine Kapazität = (1+α)·Anfangslast
 (Toleranz α); fällt ein Knoten aus, verteilen sich die kürzesten Wege neu - manche Knoten tragen jetzt mehr Last als ihre Kapazität und fallen ebenfalls aus, eine Kettenreaktion, die den einmaligen
-Schaden aus Stück 8 um ein Vielfaches übertreffen kann. **SIR-Ausbreitung** (Pastor-Satorras & Vespignani 2001, Phys. Rev. Lett. 86(14), 3200-3203): eine stochastische Infektion (S→I→R, diskrete
+Schaden aus Stück 8 um ein Vielfaches übertreffen kann. **SIR-Ausbreitung**: eine stochastische Infektion (S→I→R, diskrete
 Zeit) verbreitet sich über die Kanten - skalenfreie Netze haben eine deutlich niedrigere Epidemieschwelle als homogene Netze (hier an den drei Vehikeln GEMESSEN, nicht vorausgesetzt).
 """
 )
@@ -82,10 +82,10 @@ st.caption(
 with st.expander("So funktioniert die Messung", expanded=True):
     st.markdown(
         """
-1. **Kaskade (Motter & Lai 2002):** Anfangslast = Betweenness auf dem VOLLEN Graphen (einmal berechnet), Kapazität = (1+α)·Anfangslast. Rundenweise: Betweenness auf dem Restgraphen neu berechnen,
+1. **Kaskade (in Anlehnung an Motter & Lai 2002):** Anfangslast = Betweenness auf dem VOLLEN Graphen (einmal berechnet), Kapazität = (1+α)·Anfangslast. Rundenweise: Betweenness auf dem Restgraphen neu berechnen,
    jeder Knoten mit aktueller Last > Kapazität fällt aus - bis keine neuen Ausfälle mehr auftreten.
 2. **Kritische Toleranz:** kleinstes α, ab dem keine Sekundärausfälle mehr auftreten - je höher, desto verwundbarer das Netz gegenüber dieser Dynamik.
-3. **SIR-Ausbreitung (Pastor-Satorras & Vespignani 2001):** jeder infizierte Knoten steckt jeden gesunden Nachbarn unabhängig mit Wahrscheinlichkeit β je Zeitschritt an, genest danach mit
+3. **SIR-Ausbreitung:** jeder infizierte Knoten steckt jeden gesunden Nachbarn unabhängig mit Wahrscheinlichkeit β je Zeitschritt an, genest danach mit
    Wahrscheinlichkeit μ. Über viele Läufe gemittelt ergibt sich die mittlere Endgröße einer Epidemie.
 4. **Epidemieschwelle:** β_c = μ·⟨k⟩/⟨k²⟩ (heterogene Mean-Field-Näherung), aus den GEMESSENEN Gradmomenten des konkreten Graphen - unterhalb von β_c stirbt eine Infektion typischerweise schnell
    aus, oberhalb kann sie sich ausbreiten.
@@ -113,7 +113,7 @@ ss = st.session_state
 with st.sidebar:
     st.header("⚙️ Einstellungen")
     kind = st.radio("Instanz", options=list(C.KINDS), format_func=lambda v: C.KIND_LABELS[v], key="kind_select",
-                     help="Betriebsnetz: gestörtes Straßenraster oder Zufallsgraph. Skalenfreies Netz: Barabási-Albert, bevorzugte Anbindung. Barbell: Lehrbuchbeispiel, von Hand nachrechenbar.")
+                     help="Betriebsnetz: gestörtes Straßenraster oder Zufallsgraph. Skalenfreies Netz: bevorzugte Anbindung in Anlehnung an Barabási-Albert. Barbell: Lehrbuchbeispiel, von Hand nachrechenbar.")
 
     side, blocked, nettype = C.DEFAULT_SIDE, C.DEFAULT_BLOCKED, "grid"
     n_ba, m_ba, m0_ba = C.DEFAULT_N_BA, C.DEFAULT_M_BA, C.DEFAULT_M0_BA
@@ -147,7 +147,7 @@ with st.sidebar:
 
     st.markdown("---")
     mode = st.radio("Dynamik", options=list(C.MODES), format_func=lambda v: C.MODE_LABELS[v], key="mode_select",
-                     help="Kaskade: lastbasierter Folgeausfall (Motter & Lai 2002). Ausbreitung: stochastische SIR-Epidemie (Pastor-Satorras & Vespignani 2001).")
+                     help="Kaskade: lastbasierter Folgeausfall (in Anlehnung an Motter & Lai 2002). Ausbreitung: stochastische SIR-Epidemie.")
     initial_strategy = st.radio("Startknoten", options=list(C.INITIAL_STRATEGIES), format_func=lambda v: C.INITIAL_STRATEGY_LABELS[v], key="initial_strategy_select",
                                  help="Höchste Last: der Knoten mit der größten Betweenness (Motter & Lai: löst am ehesten eine Kaskade aus). Zufall: ein per Seed gezogener Knoten.")
 
@@ -196,7 +196,7 @@ else:
     st.markdown("## 🎯 Die Instanz und ihre Ausbreitung")
     beta_c_txt = f"{sa.beta_c:.4f}" if sa.beta_c is not None else "n/a"
     st.markdown(f"**{_german(inst.n)} Knoten, {_german(inst.m)} Kanten**, Patient Null **{sa.patient_zero}** ({C.INITIAL_STRATEGY_LABELS[initial_strategy]}), β={sa.beta:.2f}, μ={sa.mu:.2f}. "
-                f"Mittlere Endgröße über {sa.n_runs} Läufe: {sa.stats['mean']:.1f} von {_german(inst.n)} Knoten. Pastor-Satorras-Schwelle β_c={beta_c_txt}.")
+                f"Mittlere Endgröße über {sa.n_runs} Läufe: {sa.stats['mean']:.1f} von {_german(inst.n)} Knoten. Mean-Field-Schwelle β_c={beta_c_txt}.")
 
 if step == 1:
     if mode == "kaskade":
@@ -244,7 +244,7 @@ elif step == 3:
         beta_c_txt = f"{beta_c:.4f}" if beta_c is not None else "n/a"
         measured_txt = f"{measured:.4f}" if measured is not None else "im Sweep nicht erreicht"
         gap_txt = f"{measured - beta_c:+.4f}" if (measured is not None and beta_c is not None) else "n/a"
-        st.caption(f"Pastor-Satorras-Vorhersage β_c={beta_c_txt} (aus ⟨k⟩, ⟨k²⟩ des Graphen). Gemessene Schwelle (mittlere Endgröße erreicht {C.THRESHOLD_FRAC:.0%} von n) β*={measured_txt} "
+        st.caption(f"Mean-Field-Vorhersage β_c={beta_c_txt} (aus ⟨k⟩, ⟨k²⟩ des Graphen). Gemessene Schwelle (mittlere Endgröße erreicht {C.THRESHOLD_FRAC:.0%} von n) β*={measured_txt} "
                    f"(Abstand {gap_txt}).")
     else:
         st.caption("Diese Ansicht (Endgröße der Ausbreitung über β) gilt nur im Ausbreitung-Modus - links den Dynamik-Regler auf 'Ausbreitung' umstellen.")
@@ -263,7 +263,7 @@ else:
         st.plotly_chart(viz.build_network_comparison_bars(rows, "critical_tolerance", "Kritische Toleranz α* (Kaskade, höher = verwundbarer)", "α*"), width="stretch",
                          key=f"s4_crit_{seed}_{side}_{blocked}_{nettype}_{n_ba}_{m_ba}_{m0_ba}_{k_barbell}_{initial_strategy}")
     with c2:
-        st.plotly_chart(viz.build_network_comparison_bars(rows, "beta_c", "Pastor-Satorras-Schwelle β_c (Ausbreitung, niedriger = verwundbarer)", "β_c"), width="stretch",
+        st.plotly_chart(viz.build_network_comparison_bars(rows, "beta_c", "Mean-Field-Schwelle β_c (Ausbreitung, niedriger = verwundbarer)", "β_c"), width="stretch",
                          key=f"s4_betac_{seed}_{side}_{blocked}_{nettype}_{n_ba}_{m_ba}_{m0_ba}_{k_barbell}_{initial_strategy}_{mu}")
     st.dataframe([{"Netz": r["label"], "n": r["n"], "m": r["m"], "Kritische Toleranz α*": r["critical_tolerance"], "G bei α=0.5": round(r["G_at_default_alpha"], 4),
                    "β_c (Vorhersage)": round(r["beta_c"], 4) if r["beta_c"] is not None else None, "gemessene Schwelle β*": round(r["measured_threshold"], 4) if r["measured_threshold"] is not None
@@ -283,7 +283,7 @@ if mode == "kaskade":
     r4.metric("Sekundärrunden", len(ca.rounds) - 1)
 else:
     r3.metric("Mittlere Endgröße", f"{sa.stats['mean']:.1f}")
-    r4.metric("β_c (Pastor-Satorras)", f"{sa.beta_c:.4f}" if sa.beta_c is not None else "n/a")
+    r4.metric("β_c (Mean-Field)", f"{sa.beta_c:.4f}" if sa.beta_c is not None else "n/a")
 
 st.markdown("---")
 
@@ -292,7 +292,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Kapazität_i = (1+α)·Anfangslast_i** | Hat ein Knoten Anfangslast 0 (z. B. ein Blatt), bleibt seine Kapazität für JEDES α exakt 0 - trägt er später auch nur minimal Last, fällt er aus. Auf den drei Vehikeln dieser Demo empirisch nicht beobachtet (s. README), aber ein bekanntes Merkmal der Motter-Lai-Formel. | - |
+| **Kapazität_i = (1+α)·Anfangslast_i** | Hat ein Knoten Anfangslast 0 (z. B. ein Blatt), bleibt seine Kapazität für JEDES α exakt 0 - trägt er später auch nur minimal Last, fällt er aus. Auf den drei Vehikeln dieser Demo empirisch nicht beobachtet (s. README), aber eine direkte Folge der Formel. | - |
 | **β_c=μ·⟨k⟩/⟨k²⟩ ist eine Mean-Field-Näherung** | Auf räumlich strukturierten, niedrigdimensionalen Netzen (reines Straßenraster) weicht die gemessene Schwelle deutlich stärker von der Formel ab als auf einem Zufallsgraph gleicher Kantenzahl - ein strukturelles Manko der Näherung, kein Rauschen (s. README "Design-Entscheidung"). | - |
 | **"Kritische Toleranz" ist hier binär definiert** | Als "keine Sekundärausfälle" - nicht als ein bestimmter Prozentsatz an Gesamtschaden. Ein Netz mit vielen kleinen, aber knapp unterhalb der Kaskaden-Schwelle liegenden Sekundärausfällen zählt hier noch als "kaskadierend". | - |
 | **SIR ohne Immunität/Wiederansteckung** | Genesene (R) können sich nie wieder anstecken (SIR, nicht SIS) - für viele reale Infektionskrankheiten mit nachlassender Immunität eine Vereinfachung. | - |
@@ -325,23 +325,25 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
-**Lastbasierte Kaskade (Motter & Lai 2002).** Anfangslast $L_i(0)$ = Betweenness-Zentralität von Knoten $i$ auf dem vollen Graphen. Kapazität $C_i = (1+\alpha)\,L_i(0)$. Nach jedem Ausfall wird
+**Lastbasierte Kaskade (in Anlehnung an Motter & Lai 2002).** Anfangslast $L_i(0)$ = Betweenness-Zentralität von Knoten $i$ auf dem vollen Graphen. Kapazität $C_i = (1+\alpha)\,L_i(0)$. Nach jedem Ausfall wird
 die Betweenness auf dem Restgraphen neu berechnet ($L_i(t)$); jeder überlebende Knoten mit $L_i(t) > C_i$ fällt in Runde $t{+}1$ aus. Terminiert nach höchstens $n$ Runden (die ausgefallene Menge
-wächst streng monoton).
+wächst streng monoton). Abweichungen von der Arbeit: Dort ist die Last die Zahl der kürzesten Wege durch den Knoten (hier Betweenness, bei mehreren kürzesten Wegen anteilig), $G$ die relative Größe
+der größten Zusammenhangskomponente (hier der Anteil ausgefallener Knoten), und das skalenfreie Netz entsteht aus einer vorgegebenen Gradverteilung (hier bevorzugte Anbindung).
 
 **Kritische Toleranz.** $\alpha^* = \min\{\alpha : \text{keine Sekundärausfälle bei Toleranz } \alpha\}$ - je größer $\alpha^*$, desto verwundbarer das Netz gegenüber dieser Dynamik.
 
-**SIR-Ausbreitung (Pastor-Satorras & Vespignani 2001).** Diskrete Zeit, Zustände S (anfällig), I (infiziert), R (genesen). Je Zeitschritt: jeder infizierte Knoten steckt jeden anfälligen Nachbarn
+**SIR-Ausbreitung.** Diskrete Zeit, Zustände S (anfällig), I (infiziert), R (genesen). Je Zeitschritt: jeder infizierte Knoten steckt jeden anfälligen Nachbarn
 unabhängig mit Wahrscheinlichkeit $\beta$ an, genest danach mit Wahrscheinlichkeit $\mu$ (dieselbe Vorher-Momentaufnahme für beide Ereignisse). Erhaltungssatz: $S(t)+I(t)+R(t)=n$ für alle $t$.
 
-**Epidemieschwelle (heterogene Mean-Field-Näherung).** $\beta_c = \mu\,\dfrac{\langle k \rangle}{\langle k^2 \rangle}$, aus den GEMESSENEN Gradmomenten des konkreten Graphen. Für breite
-Gradverteilungen (skalenfreie Netze: $\langle k^2 \rangle$ groß) ist $\beta_c$ viel kleiner als für enge, homogene Gradverteilungen.
+**Epidemieschwelle (heterogene Mean-Field-Näherung).** $\beta_c = \mu\,\dfrac{\langle k \rangle}{\langle k^2 \rangle}$, aus den GEMESSENEN Gradmomenten des konkreten Graphen (gradbasierte Mean-Field-Schwelle nach Pastor-Satorras u. a. 2015, dort
+für $\beta/\mu$ in stetiger Zeit; hier eine Näherung). Für breite Gradverteilungen (skalenfreie Netze: $\langle k^2 \rangle$ groß) ist $\beta_c$ viel kleiner als für enge, homogene Gradverteilungen.
 
 **Barbell-Graph.** Zwei vollständige Graphen $K_k$, durch eine Brücke verbunden. Entfernt man ein Brückenende, sind beide Cliquen SOFORT getrennt; innerhalb eines vollständigen Graphen trägt kein
 Knoten je Last (jeder kürzeste Weg ist eine direkte Kante) - die Kaskade endet exakt nach Runde 1, unabhängig von $\alpha$.
 
 **Literatur.** Motter, A. E., & Lai, Y.-C. (2002). *Cascade-based attacks on complex networks.* Physical Review E 66, 065102(R). Pastor-Satorras, R., & Vespignani, A. (2001). *Epidemic spreading
-in scale-free networks.* Physical Review Letters 86(14), 3200–3203. Brandes, U. (2001). *A faster algorithm for betweenness centrality.* Journal of Mathematical Sociology 25(2), 163–177.
+in scale-free networks.* Physical Review Letters 86(14), 3200–3203 (SIS-Modell). Pastor-Satorras, R., Castellano, C., Van Mieghem, P., & Vespignani, A. (2015). *Epidemic processes in complex
+networks.* Reviews of Modern Physics 87, 925. Barabási, A.-L., & Albert, R. (1999). *Emergence of scaling in random networks.* Science 286, 509–512. Brandes, U. (2001). *A faster algorithm for betweenness centrality.* Journal of Mathematical Sociology 25(2), 163–177.
 
 Implementiert in `kas_algorithm.py` (Kaskade, SIR, Epidemieschwelle, Bausteine), `kas_scenario.py` (Instanzen), `kas_evaluation.py` (Analyse, Sweeps, Netzvergleich).
         """
